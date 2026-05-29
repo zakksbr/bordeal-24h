@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import Navbar from "@/app/our-components/Navbar/Navbar";
 import AnnonceCard from "@/app/our-components/Annonces/AnnonceCard";
 
 type AnnonceLocal = {
@@ -88,10 +87,6 @@ export default function MesAnnoncesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
-        <Navbar />
-      </header>
-
       <main className="p-6">
         <h1 className="text-lg font-semibold text-gray-900 mb-4">Mes annonces</h1>
 
