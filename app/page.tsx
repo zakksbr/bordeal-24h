@@ -78,7 +78,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
 
       <main className="container mx-auto px-4 py-8">
         <h1 className="mb-6 text-2xl font-bold text-gray-900 sm:text-3xl">

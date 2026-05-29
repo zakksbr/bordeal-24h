@@ -144,7 +144,7 @@ const Page = () => {
               )}
             </div>
             
-            {/* Ligne Numéro de téléphone */}
+            {/* Ligne Numéro de téléphone (Corrigée) */}
             <div className="flex items-center gap-4">
               <span className="text-[#2ca2d4] w-40 font-medium">Numéro de téléphone:</span>
               {isEditing ? (
