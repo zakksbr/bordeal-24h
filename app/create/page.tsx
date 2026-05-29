@@ -12,13 +12,56 @@ import AnnonceCategory from "./subpages/AnnonceCategory";
 const Page = () => {
   const [currentStep, setCurrentStep] = React.useState(0);
   const [isDataValid, setIsDataValid] = React.useState(false);
+  // data: Omit<Annonce, "id" | "created_at" | "is_hidden">
+  const [annonceData, setAnnonceData] = React.useState({
+    title: "",
+    description: "",
+    price: 0,
+    category: "",
+    localisation: "",
+    photos: [] as string[],
+  });
+
   const subPages = [
-    <AnnonceTitle setDataValid={setIsDataValid} />,
-    <AnnonceDescription setDataValid={setIsDataValid} />,
-    <AnnonceCategory setDataValid={setIsDataValid} />,
-    <AnnonceLocalisation setDataValid={setIsDataValid} />,
-    <AnnoncePrice setDataValid={setIsDataValid} />,
-    <AnnoncePhotos setDataValid={setIsDataValid} />,
+    <AnnonceTitle
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({ ...prev, title: data.title }));
+      }}
+    />,
+    <AnnonceDescription
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({ ...prev, description: data.description }));
+      }}
+    />,
+    <AnnonceCategory
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({ ...prev, category: data.category }));
+      }}
+    />,
+    <AnnonceLocalisation
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({
+          ...prev,
+          localisation: data.localisation,
+        }));
+      }}
+    />,
+    <AnnoncePrice
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({ ...prev, price: data.price }));
+      }}
+    />,
+    <AnnoncePhotos
+      setDataValid={setIsDataValid}
+      sendData={(data) => {
+        setAnnonceData((prev) => ({ ...prev, photos: data }));
+      }}
+    />,
   ];
   const currentSubPage = subPages[currentStep];
   return (
@@ -35,6 +78,7 @@ const Page = () => {
         onClick={() => {
           setCurrentStep((prev) => Math.min(prev + 1, subPages.length - 1));
           setIsDataValid(false);
+          console.log(annonceData);
         }}
       >
         {currentStep === subPages.length - 1 ? "Publier" : "Suivant"}
