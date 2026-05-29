@@ -9,7 +9,8 @@ import MessageThread from '@/app/our-components/Messages/MessageThread';
 import MessageInput from '@/app/our-components/Messages/MessageInput';
 import type { Conversation, Message } from '@/app/our-components/Messages/types';
 
-const CURRENT_USER_ID = 'aaaaaaaa-1234-5678-1234-567812345678';
+// ⚠️ Mets ici l’UUID d’Alice (ou celui avec lequel tu testes)
+const CURRENT_USER_ID = '11111111-1111-1111-1111-111111111111';
 
 export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -18,34 +19,53 @@ export default function MessagesPage() {
   const [loadingConv, setLoadingConv] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
 
-  // 1. Charger les conversations
+  // 1. Charger les conversations (sans jointure)
   useEffect(() => {
     const fetchConversations = async () => {
       setLoadingConv(true);
-      const { data, error } = await supabase
+
+      // Récupère TOUS les messages de l'utilisateur
+      const { data: allMessages, error } = await supabase
         .from('messages')
-        .select(
-          `id, content, created_at, sender_id, receiver_id,
-           sender:profiles!messages_sender_id_fkey(username, avatar_url),
-           receiver:profiles!messages_receiver_id_fkey(username, avatar_url)`
-        )
+        .select('*')
         .or(`sender_id.eq.${CURRENT_USER_ID},receiver_id.eq.${CURRENT_USER_ID}`)
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error(error);
+        console.error('Erreur chargement messages :', error);
         setLoadingConv(false);
         return;
       }
 
+      if (!allMessages || allMessages.length === 0) {
+        setConversations([]);
+        setLoadingConv(false);
+        return;
+      }
+
+      // Trouver tous les IDs des autres utilisateurs
+      const otherUserIds = new Set<string>();
+      allMessages.forEach((msg) => {
+        if (msg.sender_id !== CURRENT_USER_ID) otherUserIds.add(msg.sender_id);
+        if (msg.receiver_id !== CURRENT_USER_ID) otherUserIds.add(msg.receiver_id);
+      });
+
+      // Récupérer les profils correspondants
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, username, avatar_url')
+        .in('id', Array.from(otherUserIds));
+
+      const profileMap = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+
+      // Grouper les messages par interlocuteur, garder le dernier
       const grouped: Record<string, Conversation> = {};
-      (data || []).forEach((msg: any) => {
+      allMessages.forEach((msg) => {
         const otherId =
           msg.sender_id === CURRENT_USER_ID ? msg.receiver_id : msg.sender_id;
-        const otherProfile =
-          msg.sender_id === CURRENT_USER_ID ? msg.receiver : msg.sender;
 
         if (!grouped[otherId]) {
+          const otherProfile = profileMap.get(otherId);
           grouped[otherId] = {
             userId: otherId,
             username: otherProfile?.username || 'Utilisateur inconnu',
@@ -85,7 +105,6 @@ export default function MessagesPage() {
 
     fetchMessages();
 
-    // Canal Realtime pour les nouveaux messages reçus dans cette conversation
     const channel = supabase
       .channel(`messages-${selectedUserId}`)
       .on(
@@ -108,13 +127,11 @@ export default function MessagesPage() {
     };
   }, [selectedUserId]);
 
-  // 3. Envoyer un message (ajout optimiste + insertion base)
+  // 3. Envoyer un message
   const handleSend = async (content: string) => {
     if (!selectedUserId || !content.trim()) return;
 
     const tempId = `temp-${Date.now()}`;
-
-    // Ajout optimiste dans le state local
     const optimisticMsg: Message = {
       id: tempId,
       sender_id: CURRENT_USER_ID,
@@ -124,7 +141,6 @@ export default function MessagesPage() {
     };
     setMessages((prev) => [...prev, optimisticMsg]);
 
-    // Insertion réelle dans la base
     const { error } = await supabase.from('messages').insert({
       sender_id: CURRENT_USER_ID,
       receiver_id: selectedUserId,
@@ -133,14 +149,12 @@ export default function MessagesPage() {
 
     if (error) {
       console.error(error);
-      // Supprimer le message optimiste en cas d'échec
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
     }
   };
 
   return (
     <div className="flex h-screen flex-col bg-gray-50">
-      {/* Barre supérieure avec Accueil */}
       <header className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-3">
         <Link
           href="/"
@@ -150,10 +164,9 @@ export default function MessagesPage() {
           Accueil
         </Link>
         <h1 className="text-lg font-semibold text-gray-900">Messages</h1>
-        <div className="w-16" /> {/* pour équilibrer l'espace */}
+        <div className="w-16" />
       </header>
 
-      {/* Zone principale */}
       <div className="flex flex-1 overflow-hidden">
         <aside className="w-80 border-r border-gray-200 bg-white">
           <ConversationList
