@@ -74,7 +74,7 @@ const AnnonceCard: React.FC<AnnonceCardProps> = ({
   };
 
   const cardContent = (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+    <div className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md h-4/5">
       {/* Image */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
         <img
