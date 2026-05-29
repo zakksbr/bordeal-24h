@@ -58,13 +58,22 @@ export async function creerProfile(
 
 export async function modifierProfile(
   id: string,
-  updates: Partial<Pick<Profile, "username" | "phone" | "avatar_url">>
+  updates: Partial<Pick<Profile, "username" | "phone" | "avatar_url" | "email">>
 ): Promise<Profile> {
-  // Vérification unicité du username si modifié
+  
   if (updates.username) {
     const existant = await getProfileByUsername(updates.username);
     if (existant && existant.id !== id) {
       throw new Error("Ce nom d'utilisateur est déjà pris.");
+    }
+  }
+  if (updates.email) {
+    const { error: authError } = await supabase.auth.updateUser({
+      email: updates.email,
+    });
+    
+    if (authError) {
+      throw new Error(`Erreur lors du changement d'e-mail : ${authError.message}`);
     }
   }
 
