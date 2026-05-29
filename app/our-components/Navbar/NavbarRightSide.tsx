@@ -1,3 +1,4 @@
+"use client";
 import { SquarePlus } from "lucide-react";
 import React from "react";
 import Link from "next/link";
