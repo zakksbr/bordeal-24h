@@ -5,14 +5,18 @@ import { ImagePlus, X } from "lucide-react";
 
 interface AnnoncePhotosProps {
   setDataValid: (isValid: boolean) => void;
+  sendData?: (data: any) => void;
 }
 
-const AnnoncePhotos = ({ setDataValid }: AnnoncePhotosProps) => {
+const AnnoncePhotos = ({ setDataValid, sendData }: AnnoncePhotosProps) => {
   const [photos, setPhotos] = useState<File[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDataValid(photos.length > 0);
+    if (sendData) {
+      sendData(photos);
+    }
   }, [photos, setDataValid]);
 
   const handlePhotosChange = (e: React.ChangeEvent<HTMLInputElement>) => {

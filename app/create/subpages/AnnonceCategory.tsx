@@ -12,9 +12,10 @@ import React, { useState } from "react";
 
 interface AnnonceCategoryProps {
   setDataValid?: (isValid: boolean) => void;
+  sendData: (data: any) => void;
 }
 
-const AnnonceCategory = ({ setDataValid }: AnnonceCategoryProps) => {
+const AnnonceCategory = ({ setDataValid, sendData }: AnnonceCategoryProps) => {
   const categories = [
     "Immobilier",
     "Véhicules",
@@ -49,6 +50,7 @@ const AnnonceCategory = ({ setDataValid }: AnnonceCategoryProps) => {
 
     setSelectedCategory(value);
     setDataValid?.(true);
+    sendData({ category: value });
   };
 
   return (
