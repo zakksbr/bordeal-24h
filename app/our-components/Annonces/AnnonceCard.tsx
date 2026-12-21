@@ -1,3 +1,5 @@
+"use client";
+
 // ============================================================
 // Types locaux (correspondent à ta structure Supabase)
 // ============================================================
@@ -9,9 +11,10 @@ export interface AnnonceCardProps {
   location: string; // texte libre (ex: "Lyon, Auvergne-Rhône-Alpes")
   images: string[]; // text[] de la DB
   createdAt: string; // colonne 'created_at' (timestamp ISO)
-  category?: string; // pas encore dans la DB, badge optionnel
-  isFavorite: boolean; // état piloté par le parent
-  onToggleFavorite?: (id: string) => void;
+  category?: string | null; // colonne 'categorie', badge optionnel
+  isFavorite: boolean; // état initial
+  onToggleFavorite?: (id: string, isFavorite: boolean) => void; // appelé après le changement
+  showFavorite?: boolean;
   href?: string; // lien vers la page détail
 }
 
@@ -20,6 +23,8 @@ export interface AnnonceCardProps {
 // ============================================================
 import React from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { basculerFavori } from "@/app/actions/annonces";
 
 const FALLBACK_IMAGE = "/images/placeholder-ad.svg";
 
@@ -29,6 +34,13 @@ const categoryColors: Record<string, string> = {
   Mode: "bg-purple-100 text-purple-800",
   Multimédia: "bg-yellow-100 text-yellow-800",
   Maison: "bg-orange-100 text-orange-800",
+  "Maison & Jardin": "bg-orange-100 text-orange-800",
+  Électronique: "bg-sky-100 text-sky-800",
+  Sport: "bg-emerald-100 text-emerald-800",
+  Livres: "bg-pink-100 text-pink-800",
+  Services: "bg-indigo-100 text-indigo-800",
+  Musique: "bg-amber-100 text-amber-800",
+  "Jeux & Jouets": "bg-rose-100 text-rose-800",
   Emploi: "bg-red-100 text-red-800",
   default: "bg-gray-100 text-gray-800",
 };
@@ -42,16 +54,28 @@ const AnnonceCard: React.FC<AnnonceCardProps> = ({
   images,
   createdAt,
   category,
-  isFavorite,
+  isFavorite: isFavoriteInitial,
   onToggleFavorite,
+  showFavorite = true,
   href = `/annonces/${id}`,
 }) => {
   const mainImage = images?.[0] || FALLBACK_IMAGE;
+  const [isFavorite, setIsFavorite] = React.useState(isFavoriteInitial);
+  const router = useRouter();
+  const pathname = usePathname();
 
-  const handleFavoriteClick = (e: React.MouseEvent) => {
+  const handleFavoriteClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    onToggleFavorite?.(id);
+    setIsFavorite((v) => !v); // affichage immédiat
+    const etat = await basculerFavori(id);
+    if (etat === null) {
+      setIsFavorite(isFavoriteInitial);
+      router.push(`/sign-in?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    setIsFavorite(etat);
+    onToggleFavorite?.(id, etat);
   };
 
   const formatPrice = (value: number): string =>
@@ -87,6 +111,7 @@ const AnnonceCard: React.FC<AnnonceCardProps> = ({
             }
           }}
         />
+        {showFavorite && (
         <button
           type="button"
           onClick={handleFavoriteClick}
@@ -112,6 +137,7 @@ const AnnonceCard: React.FC<AnnonceCardProps> = ({
             />
           </svg>
         </button>
+        )}
       </div>
 
       {/* Contenu */}
@@ -154,7 +180,7 @@ const AnnonceCard: React.FC<AnnonceCardProps> = ({
   return href ? (
     <Link
       href={href}
-      className="block focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-xl"
+      className="block focus:outline-none focus:ring-2 focus:ring-[#2ca2d4] rounded-xl"
     >
       {cardContent}
     </Link>
