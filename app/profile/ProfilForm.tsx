@@ -1,34 +1,23 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image"; // on importera l'image après
+import React, { useActionState, useState } from "react";
+import { enregistrerProfil, supprimerMonCompte, type ProfilState } from "@/app/actions/profil";
 
-const Page = () => {
+type Props = {
+  initial: { nom: string; prenom: string; email: string; telephone: string };
+};
+
+const ProfilForm = ({ initial }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
-  // Ajout du champ telephone dans l'état initial
-  const [userInfo, setUserInfo] = useState({ nom: "", prenom: "", email: "", telephone: "" });
-  const [isLoading, setIsLoading] = useState(true);
-
-  // récupération des données
-  useEffect(() => {
-    fetch('/api/users/me')
-      .then((response) => response.json())
-      .then((data) => {
-        setUserInfo({
-          nom: data.nom,
-          prenom: data.prenom,
-          email: data.email,
-          telephone: data.telephone || "" // Ajout du téléphone, avec une chaîne vide par défaut si la BDD n'en a pas
-        });
-        setIsLoading(false);
-      })
-      .catch((error) => {
-        console.error("Erreur API :", error);
-        // données fictives si l'API n'est pas encore branchée
-        setUserInfo({ nom: "Journet", prenom: "Nicholas", email: "journet@labri.fr", telephone: "06 12 34 56 78" });
-        setIsLoading(false);
-      });
-  }, []);
+  const [userInfo, setUserInfo] = useState(initial);
+  const [state, formAction, isSaving] = useActionState(
+    async (prev: ProfilState, formData: FormData) => {
+      const res = await enregistrerProfil(prev, formData);
+      if (res?.ok) setIsEditing(false);
+      return res;
+    },
+    undefined,
+  );
 
   const handleEditToggle = () => setIsEditing(!isEditing);
 
@@ -37,60 +26,18 @@ const Page = () => {
     setUserInfo({ ...userInfo, [name]: value });
   };
 
-  const handleSave = () => {
-    console.log("Sauvegarde des nouvelles données...", userInfo);
-    // Logique fetch PUT ici plus tard
-    setIsEditing(false);
-  };
-
   // fonction pour gérer la suppression du compte
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     // demande de confirmation avant action irréversible
     const confirmDelete = window.confirm("Êtes-vous sûr de vouloir supprimer définitivement votre compte Bordeal ? Cette action est irréversible.");
     if (confirmDelete) {
-      console.log("Lancement de la procédure de suppression du compte...");
-      // c'est ici qu'on fera le fetch avec la méthode DELETE vers l'API
+      await supprimerMonCompte();
     }
   };
-
-  if (isLoading) return <div className="text-center mt-20 text-[#2ca2d4]">Chargement du profil...</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 font-sans">
       
-      {/* Barre de navigation supérieure */}
-      <header className="flex items-center justify-between p-4 border-b-2 border-[#2ca2d4] bg-white mb-8 shadow-sm">
-        
-        {/* Logo Bordeal */}
-        <div className="flex items-center">
-            <Image 
-              src="/bordealLogo.png" 
-              alt="Logo Bordeal" 
-              width={50} 
-              height={50} 
-              priority 
-              className="rounded-full"
-            />
-        </div>
-        
-        {/* Barre de recherche */}
-        <div className="flex-1 mx-8 hidden md:block">
-            <div className="h-10 w-full max-w-xl border-2 border-[#2ca2d4] rounded-lg bg-gray-50 flex items-center px-4 text-gray-400">
-                Espace pour le futur composant de recherche...
-            </div>
-        </div>
-
-        {/* Messages et Avatar */}
-        <div className="flex items-center gap-6 text-[#2ca2d4] font-semibold">
-            <div className="flex items-center gap-2 cursor-pointer hover:text-blue-600 transition-colors">
-                <span className="text-2xl font-light">+</span>
-                <span>Messages</span>
-            </div>
-            {/* Cercle vide pour la photo de profil */}
-            <div className="w-10 h-10 border-2 border-[#2ca2d4] rounded-full bg-gray-100"></div>
-        </div>
-      </header>
-
       {/* CONTENU PRINCIPAL : La page de profil */}
       <main className="max-w-4xl mx-auto p-6">
         <h1 className="text-3xl text-[#2ca2d4] font-bold mb-6">Profil</h1>
@@ -101,6 +48,7 @@ const Page = () => {
           <div className="flex justify-between items-start mb-8">
             <h2 className="text-2xl text-[#2ca2d4] font-semibold">Vos Informations:</h2>
             <button 
+              type="button"
               onClick={handleEditToggle}
               className="flex items-center gap-2 text-[#2ca2d4] hover:text-blue-700 transition-colors"
             >
@@ -108,6 +56,7 @@ const Page = () => {
             </button>
           </div>
 
+          <form action={formAction}>
           {/* Les champs de texte réintégrés */}
           <div className="flex flex-col gap-6 mb-12">
             
@@ -162,6 +111,7 @@ const Page = () => {
             
             {/* Bouton de suppression de compte */}
             <button 
+              type="button"
               onClick={handleDeleteAccount}
               className="px-4 py-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xl font-medium transition-all"
             >
@@ -170,22 +120,25 @@ const Page = () => {
             
             {/* Bouton de sauvegarde repensé */}
             <button 
-              onClick={handleSave}
-              disabled={!isEditing}
+              type="submit"
+              disabled={!isEditing || isSaving}
               className={`px-6 py-2 border-2 rounded-xl font-semibold transition-all
                 ${isEditing 
                   ? "border-[#2ca2d4] bg-[#2ca2d4] text-white hover:bg-blue-600 cursor-pointer shadow-md" 
                   : "border-gray-300 text-gray-400 bg-gray-50 cursor-not-allowed"
                 }`}
             >
-              Sauvegarder
+              {isSaving ? "Sauvegarde..." : "Sauvegarder"}
             </button>
 
           </div>
+          {state?.error && <p className="mt-4 text-red-500">{state.error}</p>}
+          {state?.ok && !isEditing && <p className="mt-4 text-green-600">Profil mis à jour.</p>}
+          </form>
         </div>
       </main>
     </div>
   );
 };
 
-export default Page;
+export default ProfilForm;

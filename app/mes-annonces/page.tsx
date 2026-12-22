@@ -1,121 +1,58 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import AnnonceCard from "@/app/our-components/Annonces/AnnonceCard";
+import { supprimerMonAnnonce } from "@/app/actions/annonces";
+import { rechercherAnnonces } from "@/lib/annonces";
+import { getCurrentUser } from "@/lib/session";
 
-type AnnonceLocal = {
-  id: string;
-  titre?: string;
-  description?: string;
-  prix?: number;
-  location?: string;
-  images?: string[] | string;
-  created_at?: string;
-  category?: string;
-  categories?: string[];
-};
+export default async function MesAnnoncesPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in?next=/mes-annonces");
 
-export default function MesAnnoncesPage() {
-  const [loading, setLoading] = useState(true);
-  const [annonces, setAnnonces] = useState<AnnonceLocal[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-
-    const fetchAnnonces = async (uid: string | null) => {
-      if (!mounted) return;
-      setLoading(true);
-      if (!uid) {
-        setAnnonces([]);
-        setLoading(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("annonces")
-        .select("*")
-        .eq("user_id", uid)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error(error);
-        setAnnonces([]);
-      } else {
-        setAnnonces((data as AnnonceLocal[]) || []);
-      }
-
-      setLoading(false);
-    };
-
-    let unsubscribeFn: (() => void) | undefined;
-
-    const init = async () => {
-      setLoading(true);
-      const { data: sessionData } = await supabase.auth.getSession();
-      const uid = sessionData?.session?.user?.id ?? null;
-      setUserId(uid);
-      await fetchAnnonces(uid);
-
-      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-        const newUid = session?.user?.id ?? null;
-        setUserId(newUid);
-        fetchAnnonces(newUid);
-      });
-
-      unsubscribeFn = () => {
-        try {
-          sub?.subscription?.unsubscribe?.();
-        } catch {
-          try {
-            (sub as any)?.unsubscribe?.();
-          } catch {
-            /* ignore */
-          }
-        }
-      };
-    };
-
-    init();
-
-    return () => {
-      mounted = false;
-      unsubscribeFn?.();
-    };
-  }, []);
+  const annonces = rechercherAnnonces({ userId: user.id, includeHidden: true });
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <main className="p-6">
-        <h1 className="text-lg font-semibold text-gray-900 mb-4">Mes annonces</h1>
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Mes annonces</h1>
+          <Link
+            href="/create"
+            className="rounded-xl border-2 border-[#2ca2d4] bg-[#2ca2d4] px-4 py-2 font-semibold text-white shadow-md hover:bg-blue-600"
+          >
+            Déposer une annonce
+          </Link>
+        </div>
 
-        {loading ? (
-          <div className="text-gray-500">Chargement...</div>
-        ) : !userId ? (
-          <div className="text-gray-600">Connectez-vous pour voir vos annonces.</div>
-        ) : annonces.length === 0 ? (
-          <div className="text-gray-600">Vous n'avez publié aucune annonce pour le moment.</div>
+        {annonces.length === 0 ? (
+          <div className="text-gray-600">Vous n&apos;avez publié aucune annonce pour le moment.</div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {annonces.map((a) => {
-              const images = Array.isArray(a.images) ? a.images : a.images ? [a.images] : [];
-
-              return (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {annonces.map((a) => (
+              <div key={a.id} className="flex flex-col gap-2">
                 <AnnonceCard
-                  key={a.id}
                   id={a.id}
-                  titre={a.titre || "Annonce"}
-                  description={a.description || ""}
-                  prix={Number(a.prix ?? 0)}
-                  location={a.location || ""}
-                  images={images}
-                  createdAt={a.created_at || ""}
-                  category={a.categories?.[0] || a.category}
+                  titre={a.titre}
+                  description={a.description}
+                  prix={a.prix}
+                  location={a.location}
+                  images={a.images}
+                  createdAt={a.created_at}
+                  category={a.categorie}
                   isFavorite={false}
+                  showFavorite={false}
                 />
-              );
-            })}
+                <form action={supprimerMonAnnonce} className="text-right">
+                  <input type="hidden" name="id" value={a.id} />
+                  <button
+                    type="submit"
+                    className="rounded-xl px-3 py-1 text-sm font-medium text-red-500 hover:bg-red-50 hover:text-red-700"
+                  >
+                    Supprimer
+                  </button>
+                </form>
+              </div>
+            ))}
           </div>
         )}
       </main>

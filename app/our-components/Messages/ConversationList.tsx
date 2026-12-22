@@ -1,17 +1,16 @@
+import Link from 'next/link';
 import type { Conversation } from './types';
 
 interface Props {
   conversations: Conversation[];
-  loading: boolean;
+  loading?: boolean;
   selectedUserId: string | null;
-  onSelect: (userId: string) => void;
 }
 
 export default function ConversationList({
   conversations,
   loading,
   selectedUserId,
-  onSelect,
 }: Props) {
   if (loading) {
     return <div className="p-4 text-center text-gray-500">Chargement...</div>;
@@ -25,8 +24,8 @@ export default function ConversationList({
     <ul className="divide-y divide-gray-100">
       {conversations.map((conv) => (
         <li key={conv.userId}>
-          <button
-            onClick={() => onSelect(conv.userId)}
+          <Link
+            href={`/messages?avec=${conv.userId}`}
             className={`flex w-full items-center gap-3 p-4 text-left hover:bg-gray-50 ${
               selectedUserId === conv.userId ? 'bg-indigo-50' : ''
             }`}
@@ -51,7 +50,7 @@ export default function ConversationList({
             <time className="flex-shrink-0 text-xs text-gray-400">
               {formatTime(conv.lastMessageDate)}
             </time>
-          </button>
+          </Link>
         </li>
       ))}
     </ul>
