@@ -1,6 +1,11 @@
 # Bordeal
 
-Site de petites annonces entre étudiants, fait aux 24h des IUT Informatique, puis repris pour qu'il fonctionne de bout en bout.
+Site de petites annonces entre étudiants, fait dans le cadre du concours des 24h des IUT Montpellier 2026.
+Équipe 2 (unyfié) de l'IUT de Bordeaux composé de:
+-Rafaël HOCQUEL
+-Zakaria SABRI
+-Nolan MAILLARD GOUAS
+-Rafael PEETERS
 
 ## Stack
 
