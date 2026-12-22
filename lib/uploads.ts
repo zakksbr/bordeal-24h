@@ -6,8 +6,7 @@ import path from "node:path";
 // Les photos envoyées sont rangées à côté de la base, dans data/uploads,
 // et servies par la route /uploads/[nom].
 export const UPLOAD_DIR =
-  process.env.UPLOAD_DIR ??
-  path.join(path.dirname(process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "x")), "uploads");
+  process.env.UPLOAD_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "uploads");
 
 export const TYPES: Record<string, string> = {
   "image/jpeg": "jpg",

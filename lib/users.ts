@@ -15,10 +15,8 @@ export type User = {
 const COLUMNS = "id, email, prenom, nom, telephone, created_at";
 
 export function getUserById(id: string): User | null {
-  return (
-    (getDb().prepare(`SELECT ${COLUMNS} FROM users WHERE id = ?`).get(id) as User | undefined) ??
-    null
-  );
+  const row = getDb().prepare(`SELECT ${COLUMNS} FROM users WHERE id = ?`).get(id);
+  return row ? ({ ...row } as User) : null;
 }
 
 export function getUsersByIds(ids: string[]): Map<string, User> {

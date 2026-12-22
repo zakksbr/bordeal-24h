@@ -7,7 +7,7 @@ import { seed } from "./seed";
 // Base SQLite stockée dans un simple fichier (data/bordeal.db par défaut).
 // Elle est créée et remplie avec des annonces d'exemple au premier lancement.
 const DB_PATH =
-  process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "bordeal.db");
+  process.env.DATABASE_PATH ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "bordeal.db");
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (

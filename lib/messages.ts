@@ -53,7 +53,9 @@ export function getMessagesEntre(userId: string, autreId: string): Message[] {
        WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
        ORDER BY created_at ASC`,
     )
-    .all(userId, autreId, autreId, userId) as Message[];
+    .all(userId, autreId, autreId, userId)
+    // node:sqlite renvoie des objets sans prototype : on les copie en objets simples
+    .map((row) => ({ ...row }) as Message);
 }
 
 export function envoyerMessage(data: {
