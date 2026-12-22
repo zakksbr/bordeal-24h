@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "reset-db": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\" && echo Base supprimée, elle sera recréée au prochain lancement."
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -35,5 +36,8 @@
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

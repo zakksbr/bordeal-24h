@@ -1,40 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bordeal
 
-## Getting Started
+Site de petites annonces entre étudiants, fait aux 24h des IUT Informatique, puis repris pour qu'il fonctionne de bout en bout.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) et React 19
+- Tailwind CSS 4, composants shadcn et Untitled UI
+- Base SQLite dans un seul fichier, via le module `node:sqlite` inclus dans Node
+- Connexion par email et mot de passe, sessions en cookie (aucun service externe)
+
+## Lancer le site
+
+Il faut **Node 22.13 ou plus récent** (Node 24 conseillé).
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Puis ouvrir http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Au premier lancement, la base `data/bordeal.db` est créée avec 10 annonces d'exemple, 3 comptes et quelques messages.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Compte | Mot de passe |
+| --- | --- |
+| lea@bordeal.fr | bordeal123 |
+| hugo@bordeal.fr | bordeal123 |
+| ines@bordeal.fr | bordeal123 |
 
-## Learn More
+Pour repartir d'une base neuve : `npm run reset-db`, puis relancer le site.
 
-To learn more about Next.js, take a look at the following resources:
+## Fonctionnalités
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Accueil avec toutes les annonces et la recherche de la navbar
+- Page d'une annonce avec galerie, favoris et contact du vendeur
+- Création d'annonce en 6 étapes, avec photos
+- Mes annonces (avec suppression), mes favoris, messagerie, profil
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Organisation du code
 
-## Deploy on Vercel
+- `app/` : pages et composants (`app/our-components/`)
+- `app/actions/` : Server Actions (connexion, annonces, messages, profil)
+- `lib/` : base de données (`db.ts`, `seed.ts`) et accès aux données
+- `data/` : base SQLite et photos envoyées (non versionné)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Déploiement avec Docker
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+docker compose up -d --build
+```
 
-
-
-modifdfsf
+Le site écoute sur le port 80. La base et les photos sont gardées dans le volume `bordeal-data`.
+Les variables facultatives sont décrites dans `.env.example`.
